@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CloudWise — ABES Cloud Advisor & Auto-Scaling Simulator</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-badge">CW</div>
+      <div>
+        <h1>CloudWise</h1>
+        <p>ABES Cloud Service-Model Advisor, Cost Calculator & 24h Simulator</p>
+      </div>
+    </div>
+    <div class="presets">
+      <button class="btn active" data-preset="exam">Exam Portal</button>
+      <button class="btn" data-preset="erp">Legacy ERP</button>
+      <button class="btn" data-preset="mail">Campus Mail & Docs</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="recommend">1. Recommendation Engine</button>
+      <button class="tab-btn" data-tab="cost">2. ABES Cloud Cost Comparison</button>
+      <button class="tab-btn" data-tab="scale">3. 24-Hour Auto-Scaling Simulator</button>
+    </nav>
+
+    <div class="grid-2">
+      <!-- Left Controls Panel -->
+      <aside class="card">
+        <h2>Workload Parameters</h2>
+        <div class="control-group">
+          <label>OS / Kernel Control Needed <span class="val" id="controlVal">35%</span></label>
+          <input type="range" id="control" min="0" max="100" value="35" />
+        </div>
+        <div class="control-group">
+          <label>Compliance & Data Sensitivity <span class="val" id="complianceVal">75%</span></label>
+          <input type="range" id="compliance" min="0" max="100" value="75" />
+        </div>
+        <div class="control-group">
+          <label>DevOps Team Bandwidth <span class="val" id="devopsVal">40%</span></label>
+          <input type="range" id="devops" min="0" max="100" value="40" />
+        </div>
+        <div class="control-group">
+          <label>Traffic Spikiness <span class="val" id="spikinessVal">90%</span></label>
+          <input type="range" id="spikiness" min="0" max="100" value="90" />
+        </div>
+        <hr style="border-color: var(--border); margin: 16px 0;" />
+        <div class="control-group">
+          <label>Active Users (SaaS Seats) <span class="val" id="usersVal">250</span></label>
+          <input type="range" id="users" min="10" max="1000" step="10" value="250" />
+        </div>
+        <div class="control-group">
+          <label>Storage Needed <span class="val" id="storageVal">400 GB</span></label>
+          <input type="range" id="storage" min="50" max="3000" step="50" value="400" />
+        </div>
+        <div class="control-group">
+          <label>Monthly Egress <span class="val" id="egressVal">600 GB</span></label>
+          <input type="range" id="egress" min="50" max="3000" step="50" value="600" />
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="includeDevOps" checked />
+          Include estimated DevOps labor in TCO
+        </label>
+        <div class="export-bar">
+          <button class="btn btn-primary" id="downloadReportBtn">Export JSON Report</button>
+          <button class="btn" id="downloadCsvBtn">Export 24h CSV</button>
+        </div>
+      </aside>
+
+      <!-- Right Dynamic Workspace -->
+      <section>
+        <!-- Tab 1: Recommendation -->
+        <div id="recommend" class="section-panel active">
+          <div class="card">
+            <h2>
+              <span>Recommended Architecture</span>
+              <span class="pill" id="multBadge">1.25x Multiplier</span>
+            </h2>
+            <div style="font-size: 28px; font-weight: 800; color: var(--accent); margin-bottom: 6px;" id="recWinner">PaaS + Hybrid Cloud</div>
+            <p style="font-size: 13px; color: var(--muted); margin-bottom: 20px;" id="deployReason"></p>
+            <div id="scoreBars"></div>
+            <ul class="reasons-list" id="reasonsList"></ul>
+          </div>
+        </div>
+
+        <!-- Tab 2: Cost Comparison -->
+        <div id="cost" class="section-panel">
+          <div class="grid-3" style="margin-bottom: 16px;">
+            <div class="kpi-card">
+              <div class="label">IaaS Monthly TCO</div>
+              <div class="value" id="iaasTotal">$0</div>
+              <div class="sub">Compute + Storage + DevOps</div>
+            </div>
+            <div class="kpi-card">
+              <div class="label">PaaS Monthly TCO</div>
+              <div class="value" id="paasTotal">$0</div>
+              <div class="sub">Managed Runtime + DB</div>
+            </div>
+            <div class="kpi-card">
+              <div class="label">SaaS Monthly TCO</div>
+              <div class="value" id="saasTotal">$0</div>
+              <div class="sub">Per-Seat Subscription</div>
+            </div>
+          </div>
+          <div class="card">
+            <h2>30-Day Normalized Cost Breakdown (ABES Cloud Rate Card)</h2>
+            <div class="chart-wrap">
+              <canvas id="costChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Auto-Scaling Simulator -->
+        <div id="scale" class="section-panel">
+          <div class="grid-4" style="margin-bottom: 16px;">
+            <div class="kpi-card">
+              <div class="label">Compute Savings</div>
+              <div class="value" id="kpiSavings">0%</div>
+              <div class="sub">vs. Static Peak</div>
+            </div>
+            <div class="kpi-card">
+              <div class="label">Daily Node-Hours</div>
+              <div class="value" id="kpiNodeHrs">0 / 0</div>
+              <div class="sub">Auto / Static</div>
+            </div>
+            <div class="kpi-card">
+              <div class="label">Avg Utilization</div>
+              <div class="value" id="kpiUtil">0%</div>
+              <div class="sub">Efficiency Score</div>
+            </div>
+            <div class="kpi-card">
+              <div class="label">SLA Breach Hours</div>
+              <div class="value" id="kpiBreach">0 hrs</div>
+              <div class="sub">Demand &gt; Capacity</div>
+            </div>
+          </div>
+          <div class="card" style="margin-bottom: 16px;">
+            <h2>24-Hour Demand vs. Auto-Scaled Capacity</h2>
+            <div class="chart-wrap">
+              <canvas id="scaleChart"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Auto-Scaling Policy Controls</h2>
+            <div class="grid-4">
+              <div class="control-group">
+                <label>Min Nodes <span class="val" id="minNodesVal">2</span></label>
+                <input type="range" id="minNodes" min="1" max="10" value="2" />
+              </div>
+              <div class="control-group">
+                <label>Max Nodes <span class="val" id="maxNodesVal">20</span></label>
+                <input type="range" id="maxNodes" min="8" max="40" value="20" />
+              </div>
+              <div class="control-group">
+                <label>Target Util <span class="val" id="targetUtilVal">70%</span></label>
+                <input type="range" id="targetUtil" min="40" max="95" value="70" />
+              </div>
+              <div class="control-group">
+                <label>Cooldown <span class="val" id="cooldownVal">2 hr</span></label>
+                <input type="range" id="cooldown" min="0" max="5" value="2" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    CloudWise Hackathon Edition &bull; Built for Problem 2: Cloud Service-Model &amp; Cost Advisor
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

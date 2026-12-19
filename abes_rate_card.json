@@ -1,0 +1,31 @@
+{
+  "provider": "ABES Cloud",
+  "currency": "USD",
+  "billing_cycle_days": 30,
+  "hours_per_month": 720,
+  "service_models": {
+    "IaaS": {
+      "base_vcpu_hr": 0.12,
+      "storage_gb_mo": 0.1,
+      "egress_gb": 0.08,
+      "devops_labor_mo": 1800
+    },
+    "PaaS": {
+      "vcpu_equiv_hr": 0.18,
+      "managed_db_mo": 45,
+      "egress_gb": 0.09,
+      "devops_labor_mo": 450
+    },
+    "SaaS": {
+      "per_user_mo": 14,
+      "storage_quota_gb_per_user": 15,
+      "overage_storage_gb_mo": 0.05
+    }
+  },
+  "deployment_multipliers": {
+    "Public": 1.0,
+    "Community": 1.15,
+    "Hybrid": 1.25,
+    "Private": 1.6
+  }
+}
